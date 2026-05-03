@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sexlov_shop - Catálogo exclusivo</title>
+    <style>
+        :root { --cor-primaria: #4a044e; --cor-detalhe: #9d174d; --cor-fundo: #fdf2f8; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: var(--cor-fundo); margin: 0; padding: 15px; color: #1f2937; }
+        .container { max-width: 550px; margin: auto; background: white; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden; }
+        
+        /* Fachada Inicial */
+        .header { background: #000; line-height: 0; }
+        .logo-fachada { width: 100%; height: auto; display: block; }
+        
+        .content { padding: 25px; }
+        h2 { text-align: center; color: var(--cor-primaria); margin-bottom: 25px; font-size: 22px; }
+        
+        /* Itens do Catálogo */
+        .grid-produtos { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+        .produto-card { border: 1px solid #fce7f3; border-radius: 12px; padding: 12px; text-align: center; background: #fff; transition: transform 0.2s; }
+        .produto-card img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; }
+        .produto-card h4 { margin: 8px 0; font-size: 14px; color: #374151; height: 32px; overflow: hidden; }
+        .preco { color: var(--cor-detalhe); font-weight: bold; font-size: 16px; display: block; margin-bottom: 10px; }
+        
+        /* Seletor de Quantidade */
+        .qtd-box { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; }
+        select { padding: 6px; border-radius: 6px; border: 1px solid #f9a8d4; outline: none; cursor: pointer; }
+
+        /* Dados do Cliente */
+        .input-grupo { margin-top: 15px; }
+        input { width: 100%; padding: 14px; border: 1px solid #f9a8d4; border-radius: 10px; box-sizing: border-box; font-size: 16px; margin-bottom: 12px; }
+        
+        button { width: 100%; padding: 18px; background: var(--cor-primaria); color: white; border: none; border-radius: 10px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 12px rgba(74, 4, 78, 0.3); }
+        button:hover { background: #701a75; transform: translateY(-2px); }
+        .footer-tag { text-align: center; font-size: 11px; color: #9ca3af; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <!-- Substitua pelo link da imagem da logo/fachada do cliente -->
+        <img src="LINK_DA_IMAGEM_DA_FACHADA_AQUI" alt="Sexlov_shop Fachada" class="logo-fachada">
+    </div>
+
+    <div class="content">
+        <h2>Catálogo de Produtos</h2>
+
+        <div class="grid-produtos" id="catalogo">
+            <!-- Os 10 itens serão carregados aqui -->
+        </div>
+
+        <div class="input-grupo">
+            <input type="text" id="nomeCliente" placeholder="Seu Nome Completo">
+            <input type="tel" id="telCliente" placeholder="Seu WhatsApp (Ex: 83999999999)">
+        </div>
+
+        <button onclick="enviarPedido()">FINALIZAR PEDIDO NO WHATSAPP</button>
+        <p class="footer-tag">Desenvolvido por AFinanceira Solutions</p>
+    </div>
+</div>
+
+<script>
+    // Configuração do seu número (Campina Grande - PB)
+    const MEU_ZAP = "55839XXXXXXXX"; 
+
+    const produtos = [
+        { id: 1, nome: "Produto Luxo 01", preco: 49.90, img: "LINK_IMG_1" },
+        { id: 2, nome: "Produto Luxo 02", preco: 79.90, img: "LINK_IMG_2" },
+        { id: 3, nome: "Produto Luxo 03", preco: 35.00, img: "LINK_IMG_3" },
+        { id: 4, nome: "Produto Luxo 04", preco: 110.00, img: "LINK_IMG_4" },
+        { id: 5, nome: "Produto Luxo 05", preco: 25.90, img: "LINK_IMG_5" },
+        { id: 6, nome: "Produto Luxo 06", preco: 85.00, img: "LINK_IMG_6" },
+        { id: 7, nome: "Produto Luxo 07", preco: 149.00, img: "LINK_IMG_7" },
+        { id: 8, nome: "Produto Luxo 08", preco: 55.00, img: "LINK_IMG_8" },
+        { id: 9, nome: "Produto Luxo 09", preco: 65.00, img: "LINK_IMG_9" },
+        { id: 10, nome: "Produto Luxo 10", preco: 42.00, img: "LINK_IMG_10" }
+    ];
+
+    const grid = document.getElementById('catalogo');
+    produtos.forEach(p => {
+        grid.innerHTML += `
+            <div class="produto-card">
+                <img src="${p.img}" alt="${p.nome}">
+                <h4>${p.nome}</h4>
+                <span class="preco">R$ ${p.preco.toFixed(2)}</span>
+                <div class="qtd-box">
+                    <span>Qtd:</span>
+                    <select id="item_${p.id}">
+                        ${[0,1,2,3,4,5].map(v => `<option value="${v}">${v}</option>`).join('')}
+                    </select>
+                </div>
+            </div>
+        `;
+    });
+
+    function enviarPedido() {
+        const nome = document.getElementById('nomeCliente').value;
+        const tel = document.getElementById('telCliente').value;
+        let lista = "";
+        let totalGeral = 0;
+
+        produtos.forEach(p => {
+            const qtd = parseInt(document.getElementById(`item_${p.id}`).value);
+            if (qtd > 0) {
+                const sub = p.preco * qtd;
+                lista += `• ${p.nome} (${qtd}x): R$ ${sub.toFixed(2)}%0A`;
+                totalGeral += sub;
+            }
+        });
+
+        if (!nome || !tel || totalGeral === 0) {
+            alert("Por favor, informe seu nome e escolha pelo menos um item.");
+            return;
+        }
+
+        const textoFinal = `*NOVO PEDIDO: SEXLOV_SHOP*%0A%0A` +
+                           `*Cliente:* ${nome}%0A` +
+                           `*WhatsApp:* ${tel}%0A%0A` +
+                           `*ITENS:*%0A${lista}%0A` +
+                           `*VALOR TOTAL:* R$ ${totalGeral.toFixed(2)}%0A%0A` +
+                           `_Solicitação enviada via catálogo digital._`;
+
+        window.open(`https://wa.me/${MEU_ZAP}?text=${textoFinal}`, '_blank');
+    }
+</script>
+
+</body>
+</html>
